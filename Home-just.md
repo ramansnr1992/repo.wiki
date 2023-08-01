@@ -1,4 +1,20 @@
- public String upload(MultipartFile file, Integer numberOfSheet, Integer columnNumber, Object search) throws IOException, OpenXML4JException, SAXException {
+import org.apache.poi.openxml4j.exceptions.OpenXML4JException;
+import org.apache.poi.openxml4j.opc.OPCPackage;
+import org.apache.poi.ss.usermodel.*;
+import org.apache.poi.xssf.eventusermodel.XSSFSheetXMLHandler;
+import org.apache.poi.xssf.eventusermodel.XSSFReader;
+import org.xml.sax.InputSource;
+import org.xml.sax.SAXException;
+import org.xml.sax.XMLReader;
+
+import java.io.IOException;
+import java.io.InputStream;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.ExecutionException;
+
+public class ExcelReader {
+
+    public String upload(MultipartFile file, Integer numberOfSheet, Integer columnNumber, Object search) throws IOException, OpenXML4JException, SAXException {
         try (InputStream inputStream = file.getInputStream()) {
             OPCPackage opcPackage = OPCPackage.open(inputStream);
             XSSFReader xssfReader = new XSSFReader(opcPackage);
@@ -9,7 +25,7 @@
             }
 
             // Create the filter logic and set up the event handler
-            XSSFSheetXMLHandler.SheetContentsHandler sheetContentsHandler = new MySheetContentsHandler(columnNumber, search);
+            MySheetContentsHandler sheetContentsHandler = new MySheetContentsHandler(columnNumber, search);
 
             XMLReader xmlReader = SAXHelper.newXMLReader();
             xmlReader.setContentHandler(new XSSFSheetXMLHandler(xssfReader.getStylesTable(), sharedStringsTable, sheetContentsHandler, false));
@@ -103,7 +119,7 @@
         @Override
         public void cell(String cellReference, String formattedValue, XSSFComment comment) {
             if (currentRow == null) {
-                currentRow = currentSheet.createRow(sheet.getRowIndex());
+                currentRow = currentSheet.createRow(currentSheet.getLastRowNum() + 1);
             }
 
             // Process cell data here
@@ -124,6 +140,11 @@
         @Override
         public void headerFooter(String text, boolean isHeader, String tagName) {
             // Skip header and footer processing
+        }
+
+        // Add the following method to set the current sheet
+        public void setSheet(XSSFSheet sheet) {
+            this.currentSheet = sheet;
         }
     }
 }
