@@ -37,8 +37,8 @@ public class ExcelUploadService {
                     sxssfCell.setCellValue(dataFormatter.formatCellValue(originalCell));
                 }
 
-                // Iterate through each row of the sheet (skipping the header row)
-                for (int rowIndex = 1; rowIndex <= sheet.getLastRowNum(); rowIndex++) {
+                // Iterate through each row of the sheet (including header row)
+                for (int rowIndex = 0; rowIndex <= sheet.getLastRowNum(); rowIndex++) {
                     Row row = sheet.getRow(rowIndex);
                     if (row == null) continue; // Skip null rows
 
@@ -57,7 +57,7 @@ public class ExcelUploadService {
 
                         // Compare cell value with the search parameter
                         if (cellValue.equals(String.valueOf(search))) {
-                            // Create a new row in the SXSSF sheet only if the original row is not null
+                            // Create a new row in the SXSSF sheet
                             Row sxssfRow = sxssfSheet.createRow(rowIdx++);
                             sxssfRow.setHeight(row.getHeight());
                             for (Cell originalCell : row) {
